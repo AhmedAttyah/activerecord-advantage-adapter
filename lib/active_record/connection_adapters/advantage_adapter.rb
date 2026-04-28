@@ -198,8 +198,23 @@ module ActiveRecord
         }
       end
 
-      # Applies quotations around column names in generated queries
+      # AR 7.2 routes instance quote_column_name/quote_table_name through
+      # self.class.* (ClassMethods). Define both instance and class forms so
+      # the delegation chain never hits AbstractAdapter::ClassMethods which
+      # raises NotImplementedError.
+      def self.quote_column_name(name)
+        %("#{name}")
+      end
+
+      def self.quote_table_name(name)
+        %("#{name}")
+      end
+
       def quote_column_name(name) #:nodoc:
+        %("#{name}")
+      end
+
+      def quote_table_name(name) #:nodoc:
         %("#{name}")
       end
 
