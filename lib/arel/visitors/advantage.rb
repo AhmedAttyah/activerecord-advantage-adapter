@@ -34,27 +34,6 @@ module Arel
           collector
         end
 
-        def visit_Arel_Nodes_SelectCore(o, collector)
-          collector = maybe_visit o.set_quantifier, collector
-          collector = inject_join o.projections, collector, ', '
-          if o.source && !o.source.empty?
-            collector << ' FROM '
-            collector = visit o.source, collector
-          end
-
-          if o.wheres.any?
-            collector << ' WHERE '
-            collector = inject_join o.wheres, collector, ' AND '
-          end
-
-          if o.groups.any?
-            collector << ' GROUP BY '
-            collector = inject_join o.groups, collector, ', '
-          end
-
-          collector
-        end
-
         def visit_Arel_Nodes_Distinct(o, collector)
           collector << 'DISTINCT '
         end
