@@ -157,9 +157,12 @@ module ActiveRecord
         super
       end
 
-      def reconnect! #:nodoc:
-        disconnect!
-        connect!
+      def reconnect!(restore_transactions: false) #:nodoc:
+        super
+      end
+
+      def write_query?(sql) #:nodoc:
+        false
       end
 
       def supports_count_distinct? #:nodoc:
@@ -576,6 +579,14 @@ SQL
           error = ADS.instance.api.ads_error(@connection)
           raise ActiveRecord::ActiveRecordError.new("#{error}: Cannot Establish Connection")
         end
+        @raw_connection = @connection
+      end
+
+      # AR 7.2 requires private #reconnect; called by the public reconnect!
+      def reconnect #:nodoc:
+        ADS.instance.api.ads_disconnect(@connection)
+        @connection = ADS.instance.api.ads_new_connection()
+        connect!
       end
 
       # The database execution function
